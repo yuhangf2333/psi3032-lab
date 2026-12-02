@@ -1,0 +1,239 @@
+/* ==========================================================================
+   PSI3032 · 左：讲义 PDF 的 1:1 网页版（tools/pdf2page.py 生成）  右：整台接线三维模型
+   ========================================================================== */
+
+:root {
+  --md-primary-fg-color: #1f2b33;
+  --md-primary-fg-color--light: #34444e;
+  --md-primary-fg-color--dark: #141c21;
+  --md-accent-fg-color: #c2621a;
+  --md-accent-fg-color--transparent: rgb(194 98 26 / 10%);
+  --md-text-font: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei";
+  --md-code-font: "Cascadia Mono", Consolas, monospace;
+
+  --pdf-serif: "Times New Roman", Tinos, "Liberation Serif", Times, serif;
+  --pdf-sans: Arial, Arimo, "Liberation Sans", Helvetica, sans-serif;
+  --pdf-ink: #1f3f94;
+  --pdf-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 16px 36px -24px rgb(20 30 40 / 45%);
+  --stage-bg: radial-gradient(130% 95% at 50% 28%, #ffffff 0%, #f1f3f2 55%, #e2e6e4 100%);
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #1a2329;
+  --md-accent-fg-color: #f08a3c;
+  --pdf-shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 36px -22px rgb(0 0 0 / 85%);
+  --stage-bg: radial-gradient(130% 95% at 50% 28%, #3b464d 0%, #283037 60%, #1c2227 100%);
+}
+
+/* ---------- 双栏布局 ---------- */
+.lab-content { flex-grow: 1; min-width: 0; }
+.lab-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+.lab-layout > .lab-doc { min-width: 0; }
+
+@media screen and (min-width: 76.25em) {
+  .lab-layout {
+    grid-template-columns: minmax(28rem, 38rem) minmax(0, 1fr);
+    column-gap: 1.2rem;
+    align-items: start;
+    padding: 0 .9rem 0 .6rem;
+  }
+  .lab-layout > .lab-doc { margin: .8rem 0 3rem; padding: 0; }
+  .lab-layout > .lab-stage {
+    position: sticky;
+    top: 3rem;
+    height: calc(100vh - 3.6rem);
+    margin-top: .8rem;
+  }
+}
+
+/* Material 在没有 h1 时自动补的标题：保留给读屏，不显示 */
+.lab-doc > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+
+/* ---------- PDF 页面 ---------- */
+.pdf-doc { display: flex; flex-direction: column; gap: 1.1rem; }
+.pdf-page {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--pdf-ratio, 595.6 / 842.5);
+  overflow: hidden;
+  container-type: inline-size;
+  background: #fff;
+  color: #000;
+  box-shadow: var(--pdf-shadow);
+  border-radius: 2px;
+}
+.pdf-page > * { position: absolute; margin: 0; }
+.pdf-t {
+  white-space: nowrap;
+  line-height: normal;
+  font-family: var(--pdf-serif);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0;
+  color: #000;
+  transform-origin: 0 0;
+}
+.pdf-t.sans { font-family: var(--pdf-sans); }
+.pdf-t.calibri { font-family: Calibri, Carlito, var(--pdf-sans); }
+.pdf-t.cambria { font-family: "Cambria Math", Cambria, "STIX Two Math", "Latin Modern Math", var(--pdf-serif); }
+.pdf-t.black { font-family: "Arial Black", "Arial", var(--pdf-sans); font-weight: 900; }
+.pdf-t.mono { font-family: "Courier New", Courier, monospace; }
+.pdf-t.b { font-weight: 700; }
+.pdf-t.i { font-style: italic; }
+.pdf-t.j { text-align: justify; text-align-last: justify; }
+.md-typeset .pdf-img { display: block; max-width: none; border-radius: 0; user-select: none; }
+.pdf-fill { display: block; }
+.pdf-rule { height: 0; border-top: solid #000; }
+.pdf-vrule { width: 0; border-left: solid #000; }
+.pdf-box { box-sizing: border-box; border: solid #000; }
+
+/* 填写处：平时与 PDF 一样空白，悬停 / 输入时才显出来 */
+.md-typeset .pdf-field, .md-typeset .pdf-area {
+  box-sizing: border-box;
+  padding: 0 .35em;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--pdf-ink);
+  font-family: var(--pdf-serif);
+  line-height: 1.25;
+  outline: none;
+  transition: background .15s;
+}
+.md-typeset .pdf-area { padding: .3em .35em; line-height: 1.7; resize: none; overflow: auto; }
+.md-typeset .pdf-field:hover, .md-typeset .pdf-area:hover { background: rgb(31 63 148 / 4%); }
+.md-typeset .pdf-field:focus, .md-typeset .pdf-area:focus { background: rgb(31 63 148 / 6%); box-shadow: inset 0 0 0 1px rgb(31 63 148 / 28%); }
+
+/* ---------- 右侧：整台模型 + 下方的题号与设置 ---------- */
+.lab-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: .8rem;
+  background: var(--stage-bg);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 5%);
+}
+.lab-stage [hidden] { display: none !important; }
+.lab-canvas { position: relative; flex: 1 1 auto; min-height: 9rem; }
+.lab-mv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  --poster-color: transparent;
+  outline: 0;
+}
+.lab-progress { position: absolute; left: 0; right: 0; top: 0; height: 2px; pointer-events: none; transition: opacity .4s; }
+.lab-progress i { display: block; height: 100%; width: 0; background: var(--md-accent-fg-color); transition: width .2s; }
+.lab-progress.is-done { opacity: 0; }
+.lab-viewbtn {
+  position: absolute;
+  right: .9rem;
+  bottom: .9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .45rem .85rem .45rem .7rem;
+  border: 0;
+  border-radius: 2rem;
+  background: rgb(255 255 255 / 82%);
+  color: #1f2b33;
+  font: 600 .66rem/1 var(--md-text-font-family);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 6px 18px -8px rgb(0 0 0 / 35%);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.lab-viewbtn svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.lab-viewbtn:hover { color: var(--md-accent-fg-color); }
+.lab-viewbtn[aria-pressed="true"] { background: #1f2b33; color: #fff; }
+[data-md-color-scheme="slate"] .lab-viewbtn { background: rgb(30 36 41 / 85%); color: #e6e8e9; }
+[data-md-color-scheme="slate"] .lab-viewbtn[aria-pressed="true"] { background: var(--md-accent-fg-color); color: #111; }
+
+/* 模型下方：当前题号、标题、分项切换和仪器设置 */
+.lab-info {
+  --info-bg: rgb(255 255 255 / 92%);
+  --info-ink: #1f2b33;
+  --info-muted: #66737a;
+  --info-rule: rgb(31 43 51 / 10%);
+  flex: 0 0 auto;
+  max-height: 44%;
+  overflow: auto;
+  padding: .65rem .9rem .75rem;
+  border-top: 1px solid var(--info-rule);
+  background: var(--info-bg);
+  color: var(--info-ink);
+  font-family: var(--md-text-font-family);
+}
+[data-md-color-scheme="slate"] .lab-info {
+  --info-bg: rgb(26 32 36 / 94%); --info-ink: #e6e9ea; --info-muted: #a2adb2; --info-rule: rgb(255 255 255 / 10%);
+}
+.lab-info__head { display: flex; align-items: flex-start; gap: .55rem; }
+.lab-info__tag {
+  flex-shrink: 0;
+  padding: .12rem .5rem;
+  border-radius: .35rem;
+  background: var(--md-accent-fg-color);
+  color: #fff;
+  font-size: .74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+.lab-info__variants { display: flex; flex-wrap: wrap; gap: .3rem; padding-top: .06rem; }
+.lab-info__variants button {
+  padding: .16rem .6rem;
+  border: 1px solid var(--info-rule);
+  border-radius: 1rem;
+  background: transparent;
+  color: var(--info-ink);
+  font: 600 .64rem/1.4 var(--md-text-font-family);
+  cursor: pointer;
+}
+.lab-info__variants button:hover { border-color: var(--md-accent-fg-color); }
+.lab-info__variants button[aria-pressed="true"] { background: var(--info-ink); border-color: var(--info-ink); color: var(--info-bg); }
+.lab-info__note { margin: .35rem 0 0; color: var(--md-accent-fg-color); font-size: .68rem; font-weight: 600; }
+.lab-info__settings {
+  display: grid;
+  grid-template-columns: fit-content(8.5rem) minmax(0, 1fr);
+  gap: .28rem .75rem;
+  margin: .55rem 0 0;
+  font-size: .68rem;
+  line-height: 1.45;
+}
+.lab-info__settings dt { color: var(--info-muted); font-weight: 600; }
+.lab-info__settings dd { margin: 0; }
+
+/* 还没有模型的实验：右侧留一块空面板 */
+.lab-stage--empty { box-shadow: inset 0 0 0 1px rgb(0 0 0 / 4%); }
+
+/* ---------- 窄屏：模型吸顶在页面上方（空面板不占位） ---------- */
+@media screen and (max-width: 76.1875em) {
+  .lab-layout > .lab-stage--empty { display: none; }
+  .lab-layout > .lab-stage {
+    order: -1;
+    position: sticky;
+    top: 2.4rem;
+    z-index: 3;
+    height: min(56vh, 34rem);
+    border-radius: 0 0 .8rem .8rem;
+    box-shadow: 0 8px 20px -14px rgb(0 0 0 / 45%);
+  }
+  .lab-layout > .lab-doc { margin: .8rem .4rem 2rem; padding: 0; }
+  .lab-info { max-height: 40%; padding: .45rem .7rem .55rem; }
+  .lab-info__settings { font-size: .64rem; }
+}
+
+/* ---------- 首页 ---------- */
+.md-typeset .grid.cards > ul > li { border-radius: .6rem; }
+
+/* ---------- 打印：只留讲义，每页一张 A4 ---------- */
+@media print {
+  @page { size: A4; margin: 0; }
+  .lab-stage, .md-header, .md-tabs, .md-footer { display: none !important; }
+  .lab-layout { display: block; padding: 0; }
+  .lab-layout > .lab-doc { margin: 0; }
+  .pdf-doc { gap: 0; }
+  .pdf-page { width: 210mm; box-shadow: none; border-radius: 0; break-after: page; }
+}

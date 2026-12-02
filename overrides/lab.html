@@ -1,0 +1,63 @@
+{#-
+  实验页模板：左列是讲义 PDF 的 1:1 网页版，右列放整台接线的三维模型，模型下方显示当前题号与仪器设置（葡语）。
+  front matter 写 template: lab.html；有模型时再写 lab_data: javascripts/<实验>.js，没有则右列留空。
+-#}
+{% extends "main.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  <style>
+    .md-grid { max-width: 104rem; }
+    [data-md-color-scheme="default"] { --md-default-bg-color: #eceef0; }
+    [data-md-color-scheme="slate"] { --md-default-bg-color: #14181b; }
+  </style>
+{% endblock %}
+
+{% block container %}
+  {% set lab_data = page.meta.lab_data if page.meta else None %}
+  <div class="md-content lab-content" data-md-component="content">
+    <div class="lab-layout">
+      <article class="md-content__inner md-typeset lab-doc">
+        {% include "partials/content.html" %}
+      </article>
+
+      {% if lab_data %}
+        <aside class="lab-stage" id="lab-stage" aria-label="Modelo 3D da bancada montada">
+          <div class="lab-canvas">
+            <model-viewer id="lab-bench" class="lab-mv"
+              camera-controls touch-action="pan-y" interaction-prompt="none" loading="eager"
+              shadow-intensity=".6" shadow-softness=".9" environment-image="neutral" exposure="1.05"
+              camera-target="-0.04m 0.19m -0.01m" camera-orbit="6deg 60deg 1.8m" field-of-view="34deg"
+              min-camera-orbit="auto 0deg 0.08m" max-camera-orbit="auto 90deg 2.6m" interpolation-decay="120"
+              alt="Bancada: na prateleira, fonte, gerador de funções, multímetro e osciloscópio; embaixo, a placa e as ligações">
+              <div slot="progress-bar" class="lab-progress is-done" id="lab-progress"><i></i></div>
+            </model-viewer>
+            <button type="button" class="lab-viewbtn" id="lab-top" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5z M3 12l9 4.5 9-4.5 M3 16.5 12 21l9-4.5"/></svg>
+              <span>Vista da placa</span>
+            </button>
+          </div>
+          <section class="lab-info" id="lab-info" aria-live="polite" hidden>
+            <div class="lab-info__head">
+              <span class="lab-info__tag" id="lab-tag"></span>
+              <div class="lab-info__variants" id="lab-variants" role="group" aria-label="Medidas" hidden></div>
+            </div>
+            <p class="lab-info__note" id="lab-note" hidden></p>
+            <dl class="lab-info__settings" id="lab-settings"></dl>
+          </section>
+        </aside>
+      {% else %}
+        <aside class="lab-stage lab-stage--empty" id="lab-stage" aria-hidden="true"></aside>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {% if page.meta and page.meta.lab_data %}
+    <script defer src="{{ 'assets/vendor/model-viewer.min.js' | url }}"></script>
+    <script defer src="{{ page.meta.lab_data | url }}"></script>
+  {% endif %}
+  <script defer src="{{ 'javascripts/lab-stage.js' | url }}"></script>
+{% endblock %}

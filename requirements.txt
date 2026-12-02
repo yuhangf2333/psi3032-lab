@@ -1,0 +1,5 @@
+# MkDocs 2.0 与 Material 主题不兼容，锁在 1.x
+mkdocs>=1.6,<2
+mkdocs-material>=9.7,<9.8
+# 9.7 配 pymdown-extensions 10.x（同时兼容本机已装的 marimo）
+pymdown-extensions>=10.21,<11

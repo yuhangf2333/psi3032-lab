@@ -1,0 +1,64 @@
+site_name: PSI3032 · Laboratório de Eletrônica I
+site_description: Roteiros do PSI3032 com a montagem de bancada em 3D.
+site_url: https://yuhangf2333.github.io/psi3032-lab/
+repo_url: https://github.com/yuhangf2333/psi3032-lab
+docs_dir: docs
+site_dir: site
+# 生成 exp7-555.html 这样的文件名
+use_directory_urls: false
+
+nav:
+  - Início: index.md
+  - Exp. 5 · Amplificador MOSFET: exp5-mosfet.md
+  - Exp. 6 · Circuitos CMOS: exp6-cmos.md
+  - Exp. 7 · Multivibradores: exp7-555.md
+
+theme:
+  name: material
+  custom_dir: overrides
+  language: pt-BR
+  # 不从 Google Fonts 加载字体，断网也能用
+  font: false
+  icon:
+    logo: material/chip
+  favicon: assets/img/favicon.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Modo escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Modo claro
+  features:
+    - navigation.tabs
+
+plugins:
+  - search
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.tilde
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+extra_css:
+  - stylesheets/lab.css
+
+extra_javascript:
+  - javascripts/lab-doc.js
