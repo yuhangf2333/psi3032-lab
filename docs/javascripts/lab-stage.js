@@ -43,6 +43,8 @@
     const fileMode = location.protocol === 'file:';
 
     // ---------- 相机 ----------
+    // dirty：用户动过视角。动过就不再随面板尺寸自动重摆，免得滚动、全屏时视角被拉回去
+    let dirty = false;
     function setCamera({target, orbit, fov}) {
       const t = target.map(v => v + 'm').join(' ');
       const o = `${orbit[0]}deg ${orbit[1]}deg ${orbit[2]}m`;
@@ -61,7 +63,10 @@
       return {...cam, orbit: [cam.orbit[0], cam.orbit[1], +(cam.orbit[2] * k).toFixed(3)]};
     }
     let top = LAB.defaultView === 'top';
-    const applyCamera = () => setCamera(fitted(top ? LAB.cameras.top : LAB.cameras.home));
+    function applyCamera() {
+      dirty = false;
+      setCamera(fitted(top ? LAB.cameras.top : LAB.cameras.home));
+    }
     function updateViewButton() {
       btn.setAttribute('aria-pressed', String(top));
       btn.lastElementChild.textContent = top ? 'Vista da bancada' : 'Vista da placa';
@@ -75,8 +80,47 @@
     let lastSize = '';
     new ResizeObserver(() => {
       const size = mv.clientWidth + 'x' + mv.clientHeight;
-      if (size !== lastSize && mv.clientWidth) { lastSize = size; applyCamera(); }
+      if (size !== lastSize && mv.clientWidth) { lastSize = size; if (!dirty) applyCamera(); }
     }).observe(mv);
+    mv.addEventListener('camera-change', e => {
+      if (e.detail.source === 'user-interaction') dirty = true;
+    });
+
+    // ---------- 右上角：操作说明、全屏 ----------
+    tools();
+    function tools() {
+      const helpBtn = $('lab-help-btn'), help = $('lab-help');
+      // 本地直接打开 HTML 时只有海报图，用不上
+      if (fileMode) { helpBtn.parentElement.hidden = true; return; }
+
+      // 操作说明：点问号开关，点别处或 Esc 关掉
+      function showHelp(on) {
+        help.hidden = !on;
+        helpBtn.setAttribute('aria-expanded', String(on));
+      }
+      helpBtn.addEventListener('click', () => showHelp(help.hidden));
+      document.addEventListener('pointerdown', e => {
+        if (!help.hidden && !help.contains(e.target) && !helpBtn.contains(e.target)) showHelp(false);
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !help.hidden) showHelp(false); });
+
+      // 全屏：整个右侧面板（模型连同下方设置）
+      const full = $('lab-full');
+      if (document.fullscreenEnabled) {
+        full.hidden = false;
+        full.addEventListener('click', () => {
+          if (document.fullscreenElement) document.exitFullscreen();
+          else stage.requestFullscreen().catch(() => {});
+        });
+        document.addEventListener('fullscreenchange', () => {
+          const on = document.fullscreenElement === stage;
+          const label = on ? 'Sair da tela cheia' : 'Tela cheia';
+          full.setAttribute('aria-pressed', String(on));
+          full.title = label;
+          full.setAttribute('aria-label', label);
+        });
+      }
+    }
 
     // ---------- 模型 ----------
     const progress = $('lab-progress');

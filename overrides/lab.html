@@ -28,10 +28,38 @@
               camera-controls touch-action="pan-y" interaction-prompt="none" loading="eager"
               shadow-intensity=".6" shadow-softness=".9" environment-image="neutral" exposure="1.05"
               camera-target="-0.04m 0.19m -0.01m" camera-orbit="6deg 60deg 1.8m" field-of-view="34deg"
-              min-camera-orbit="auto 0deg 0.08m" max-camera-orbit="auto 90deg 2.6m" interpolation-decay="120"
+              min-camera-orbit="auto 0deg 0.08m" max-camera-orbit="auto 90deg 4m" interpolation-decay="120"
               alt="Bancada: na prateleira, fonte, gerador de funções, multímetro e osciloscópio; embaixo, a placa e as ligações">
               <div slot="progress-bar" class="lab-progress is-done" id="lab-progress"><i></i></div>
             </model-viewer>
+            <div class="lab-tools">
+              <button type="button" id="lab-help-btn" aria-expanded="false" aria-controls="lab-help" title="Como mexer na vista" aria-label="Como mexer na vista">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>
+              </button>
+              <button type="button" id="lab-full" aria-pressed="false" title="Tela cheia" aria-label="Tela cheia" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path class="lab-full__on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="lab-full__off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+              </button>
+            </div>
+            <div class="lab-help" id="lab-help" role="note" hidden>
+              <p class="lab-help__title">Mouse</p>
+              <dl>
+                <dt>Arrastar</dt><dd>girar</dd>
+                <dt>Botão direito ou Shift + arrastar</dt><dd>mover</dd>
+                <dt>Roda</dt><dd>aproximar / afastar</dd>
+                <dt>Clique numa peça</dt><dd>centralizar nela (no fundo: volta ao centro)</dd>
+              </dl>
+              <p class="lab-help__title">Toque</p>
+              <dl>
+                <dt>Um dedo</dt><dd>girar</dd>
+                <dt>Dois dedos</dt><dd>mover e dar zoom</dd>
+              </dl>
+              <p class="lab-help__title">Teclado (depois de clicar no modelo)</p>
+              <dl>
+                <dt>Setas</dt><dd>girar</dd>
+                <dt>Shift + setas</dt><dd>mover</dd>
+                <dt>PgDn / PgUp</dt><dd>aproximar / afastar</dd>
+              </dl>
+            </div>
             <button type="button" class="lab-viewbtn" id="lab-top" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5-9 4.5z M3 12l9 4.5 9-4.5 M3 16.5 12 21l9-4.5"/></svg>
               <span>Vista da placa</span>
