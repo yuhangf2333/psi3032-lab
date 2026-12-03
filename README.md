@@ -36,15 +36,16 @@ python -I tools\pdf2page.py sources\exp7.pdf docs\exp7-555.md --assets docs\asse
 
 ## 三维模型
 
-实验台三个实验共用同一布局（`front-panel-models/design/exp56_instruments.py`）：上层置物架从左到右是 E3631A 电源、33500B 发生器叠在 34401A 台式万用表上、MSOX2002A 示波器，每个工况都摆着；下层工作台放实验板；实验 6 的电阻箱 2786 横放在实验板正后方，电容箱 1412-BC 叠在上面，手持表 TY720 在实验 5 放板子右边、实验 6 放板子左边（都按实验室照片摆）。
+实验台三个实验共用同一布局（`front-panel-models/design/exp56_instruments.py`）。上层置物架从左到右是 E3631A 电源、33500B 发生器叠在 34401A 台式万用表上、MSOX2002A 示波器。下层工作台放实验板。实验 5 只在测导电参数 kn 和串联直测 ID 时摆出 TY720 手持表，表放在板子右侧。实验 6 的电阻箱 2786 横放在板后，电容箱 1412-BC 叠在上面，TY720 放在板子左侧。
+实验 5 的万用表用微型测试钩扣住板上的金属焊片。测量栅极时，G3 焊片与 C1 的栅极端、RG1 和 RG2 相连。交流测量时，CH1 和 CH2 的地钩分别接左右 GND 焊片。
 实验 6 的 CMOS 板按照片转了 90°：8–14 号插孔在靠操作者的前排（8 在左、14 在右），7–1 号在后排。
-实验 6 的反相器（3.1、3.2）电源只有一根 COM 线接 P7，发生器地线、R1 低端（或 P4–P7 短线）都叠插在 P7 上，P6、P10 空着。
+实验 6 的反相器（3.1、3.2）以 P7 为公共地。电源 COM 接 P7，跳线 P7–P10 和 P10–P6 将两个未用栅极接地，发生器地线接 P6。静态测量时 R1 接在 P4 和 P7 之间，动态测量时用短线连接 P4 和 P7。
 
 ```powershell
 # 实验 5、6：生成全部工况、检查网表与导线几何，再渲染海报图
 cd ..\front-panel-models\design
 python exp56_assembly.py 5 6
-python test_exp56_reference.py --export
+python test_exp56_reference.py --export --contacts
 D:\software\blender\blender.exe -b --factory-startup --python-exit-code 1 --python exp56_blender.py -- --experiment 5 6
 # 实验 7：生成三个工况，复制到 docs/assets/models/，再渲染海报图
 cd ..\..\lab555\design

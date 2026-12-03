@@ -55,16 +55,22 @@
     // 面板偏竖时拉远相机，保证整台（或整块板子）横向放得下
     function fitted(cam) {
       const aspect = mv.clientWidth / Math.max(1, mv.clientHeight);
-      const k = Math.min(1.8, Math.max(1, Math.pow((cam.aspect || 1.45) / aspect, 0.6)));
+      const ratio = (cam.aspect || 1.45) / aspect;
+      const k = cam.fitWidth ? Math.max(1, Math.min(2.1, ratio))
+                             : Math.min(1.8, Math.max(1, Math.pow(ratio, 0.6)));
       return {...cam, orbit: [cam.orbit[0], cam.orbit[1], +(cam.orbit[2] * k).toFixed(3)]};
     }
-    let top = false;
+    let top = LAB.defaultView === 'top';
     const applyCamera = () => setCamera(fitted(top ? LAB.cameras.top : LAB.cameras.home));
+    function updateViewButton() {
+      btn.setAttribute('aria-pressed', String(top));
+      btn.lastElementChild.textContent = top ? 'Vista da bancada' : 'Vista da placa';
+    }
+    updateViewButton();
     btn.addEventListener('click', () => {
       top = !top;
       applyCamera();
-      btn.setAttribute('aria-pressed', String(top));
-      btn.lastElementChild.textContent = top ? 'Vista da bancada' : 'Vista da placa';
+      updateViewButton();
     });
     let lastSize = '';
     new ResizeObserver(() => {
